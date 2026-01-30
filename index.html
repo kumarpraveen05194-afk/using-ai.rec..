@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Generative AI Voice Recorder - Healthcare</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            padding: 30px;
+        }
+        h1 {
+            color: #2c3e50;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 10px 0;
+            background: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        textarea {
+            width: 100%;
+            height: 120px;
+            margin-top: 10px;
+            padding: 10px;
+        }
+        .box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🏥 Generative AI Voice Recorder in Healthcare</h1>
+
+<div class="box">
+    <h3>🎙️ Doctor Voice Input</h3>
+    <button onclick="startRecording()">Start Recording</button>
+    <button onclick="stopRecording()">Stop Recording</button>
+    <textarea id="transcript" placeholder="Speech will appear here..."></textarea>
+</div>
+
+<div class="box">
+    <h3>🤖 AI Generated Clinical Note</h3>
+    <button onclick="generateNote()">Generate Clinical Note</button>
+    <textarea id="clinicalNote" placeholder="AI-generated clinical note..."></textarea>
+</div>
+
+<script>
+    let recognition;
+    let transcriptText = "";
+
+    function startRecording() {
+        recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+        recognition.lang = "en-US";
+        recognition.continuous = true;
+
+        recognition.onresult = function(event) {
+            transcriptText = "";
+            for (let i = 0; i < event.results.length; i++) {
+                transcriptText += event.results[i][0].transcript;
+            }
+            document.getElementById("transcript").value = transcriptText;
+        };
+
+        recognition.start();
+        alert("Recording started...");
+    }
+
+    function stopRecording() {
+        recognition.stop();
+        alert("Recording stopped.");
+    }
+
+    async function generateNote() {
+        const text = document.getElementById("transcript").value;
+
+        if (text.trim() === "") {
+            alert("Please record voice first!");
+            return;
+        }
+
+        const response = await fetch("/generate-note", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ transcript: text })
+        });
+
+        const data = await response.json();
+        document.getElementById("clinicalNote").value = data.clinicalNote;
+    }
+</script>
+
+</body>
+</html>
